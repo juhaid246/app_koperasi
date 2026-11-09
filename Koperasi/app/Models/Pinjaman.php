@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Services\AngsuranService; 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pinjaman extends Model
@@ -44,5 +45,9 @@ class Pinjaman extends Model
     public function pengurus(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+    public function angsurans(): HasMany 
+{ 
+        return $this->hasMany(Angsuran::class, 'pinjaman_id'); 
     }
 }

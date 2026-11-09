@@ -84,7 +84,7 @@
             <!-- Sidebar Menu -->
             <nav class="mt-2">
                 <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-                    
+
                     <!-- Dashboard -->
                     <li class="nav-item">
                         <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -109,6 +109,14 @@
                         </a>
                     </li>
 
+                    <!-- Manajemen Angsuran -->
+                    <li class="nav-item">
+                        <a href="{{ route('angsuran.index') }}" class="nav-link {{ request()->routeIs('angsuran.*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-money-check-alt"></i>
+                            <p>Manajemen Angsuran</p>
+                        </a>
+                    </li>
+
                     <!-- Simpanan (Khusus Admin atau role tertentu jika diperlukan, sesuaikan kebutuhan) -->
                     <li class="nav-item">
                         <a href="{{ route('simpanans.index') }}" class="nav-link {{ request()->routeIs('simpanans.*') ? 'active' : '' }}">
@@ -116,7 +124,7 @@
                             <p>Simpanan</p>
                         </a>
                     </li>
-                    
+
                     <!-- Menu khusus Admin -->
                     @if(auth()->user()?->role === 'admin')
                         <li class="nav-item">
@@ -135,7 +143,7 @@
 
     <!-- Content Wrapper -->
     <div class="content-wrapper">
-        
+
         <!-- Content Header -->
         <div class="content-header">
             <div class="container-fluid">
