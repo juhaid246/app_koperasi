@@ -5,6 +5,7 @@ use App\Http\Controllers\AngsuranController;
 use App\Http\Controllers\PinjamanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SimpananController;
+use App\Http\Controllers\LaporanPinjamanController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,7 +57,8 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:admin,pengurus'])->group(function () {
     Route::resource('anggota', AnggotaController::class)
         ->parameters(['anggota' => 'anggota']);
-
+    Route::get('/laporan/pinjaman', [LaporanPinjamanController::class, 'index'])
+        ->name('laporan.pinjaman');
     Route::post('/anggota', [AnggotaController::class, 'store'])->name('anggota.store');
 });
 

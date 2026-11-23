@@ -135,6 +135,15 @@
                         </li>
                     @endif
 
+                    <!-- Laporan Pinjaman -->
+                    @if(in_array(auth()->user()?->role, ['admin', 'pengurus', 'bendahara']))
+                        <li class="nav-item">
+                            <a href="{{ route('laporan.pinjaman') }}" class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-file-alt"></i>
+                                <p>Laporan Pinjaman</p>
+                            </a>
+                        </li>
+                    @endif
                 </ul>
             </nav>
         </div>
