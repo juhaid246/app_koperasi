@@ -81,69 +81,141 @@
                 </div>
             @endauth
 
-            <!-- Sidebar Menu -->
+            {{-- Sidebar Menu --}}
             <nav class="mt-2">
-                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                <ul class="nav nav-pills nav-sidebar flex-column"
+                    data-widget="treeview"
+                    role="menu"
+                    data-accordion="false">
 
-                    <!-- Dashboard -->
+                    {{-- DASHBOARD --}}
                     <li class="nav-item">
-                        <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <a href="{{ route('dashboard') }}"
+                           class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-tachometer-alt"></i>
                             <p>Dashboard</p>
                         </a>
                     </li>
 
-                    <!-- Data Anggota -->
-                    <li class="nav-item">
-                        <a href="{{ route('anggotas.index') }}" class="nav-link {{ request()->routeIs('anggotas.*') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-users"></i>
-                            <p>Data Anggota</p>
-                        </a>
-                    </li>
+                    @auth
+                        {{-- ADMIN DAN PENGURUS --}}
+                        @if(auth()->user()->hasAnyRole(['admin', 'pengurus']))
+                            <li class="nav-header sidebar-section">
+                                MANAJEMEN KOPERASI
+                            </li>
 
-                    <!-- Pinjaman -->
-                    <li class="nav-item">
-                        <a href="{{ route('pinjaman.index') }}" class="nav-link {{ request()->routeIs('pinjaman.*') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-hand-holding-usd"></i>
-                            <p>Pinjaman</p>
-                        </a>
-                    </li>
+                            <li class="nav-item">
+                                <a href="{{ route('anggota.index') }}"
+                                   class="nav-link {{ request()->routeIs('anggota.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-users"></i>
+                                    <p>Data Anggota</p>
+                                </a>
+                            </li>
 
-                    <!-- Manajemen Angsuran -->
-                    <li class="nav-item">
-                        <a href="{{ route('angsuran.index') }}" class="nav-link {{ request()->routeIs('angsuran.*') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-money-check-alt"></i>
-                            <p>Manajemen Angsuran</p>
-                        </a>
-                    </li>
+                            {{-- TRANSAKSI --}}
+                            <li class="nav-header sidebar-section">
+                                TRANSAKSI KOPERASI
+                            </li>
 
-                    <!-- Simpanan (Khusus Admin atau role tertentu jika diperlukan, sesuaikan kebutuhan) -->
-                    <li class="nav-item">
-                        <a href="{{ route('simpanans.index') }}" class="nav-link {{ request()->routeIs('simpanans.*') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-wallet"></i>
-                            <p>Simpanan</p>
-                        </a>
-                    </li>
+                            <li class="nav-item">
+                                <a href="{{ route('simpanan.index') }}"
+                                   class="nav-link {{ request()->routeIs('simpanan.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-wallet"></i>
+                                    <p>Simpanan</p>
+                                </a>
+                            </li>
 
-                    <!-- Menu khusus Admin -->
-                    @if(auth()->user()?->role === 'admin')
-                        <li class="nav-item">
-                            <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                                <i class="nav-icon fas fa-user-cog"></i>
-                                <p>Manajemen User</p>
-                            </a>
-                        </li>
-                    @endif
+                            <li class="nav-item">
+                                <a href="{{ route('pinjaman.index') }}"
+                                   class="nav-link {{ request()->routeIs('pinjaman.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-hand-holding-usd"></i>
+                                    <p>Manajemen Pinjaman</p>
+                                </a>
+                            </li>
 
-                    <!-- Laporan Pinjaman -->
-                    @if(in_array(auth()->user()?->role, ['admin', 'pengurus', 'bendahara']))
-                        <li class="nav-item">
-                            <a href="{{ route('laporan.pinjaman') }}" class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
-                                <i class="nav-icon fas fa-file-alt"></i>
-                                <p>Laporan Pinjaman</p>
-                            </a>
-                        </li>
-                    @endif
+                            <li class="nav-item">
+                                <a href="{{ route('angsuran.index') }}"
+                                   class="nav-link {{ request()->routeIs('angsuran.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-money-check-alt"></i>
+                                    <p>Manajemen Angsuran</p>
+                                </a>
+                            </li>
+
+                            {{-- LAPORAN --}}
+                            <li class="nav-header sidebar-section">
+                                LAPORAN
+                            </li>
+
+                            <li class="nav-item has-treeview
+                                {{ request()->routeIs('laporan.*') ? 'menu-open' : '' }}">
+                                <a href="#"
+                                   class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-chart-bar"></i>
+                                    <p>
+                                        Laporan
+                                        <i class="right fas fa-angle-left"></i>
+                                    </p>
+                                </a>
+
+                                <ul class="nav nav-treeview">
+                                    <li class="nav-item">
+                                        <a href="{{ route('laporan.pinjaman') }}"
+                                           class="nav-link {{ request()->routeIs('laporan.pinjaman') ? 'active' : '' }}">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>Laporan Pinjaman</p>
+                                        </a>
+                                    </li>
+
+                                    <li class="nav-item">
+                                        <a href="{{ route('laporan.simpanan') }}"
+                                           class="nav-link {{ request()->routeIs('laporan.simpanan') ? 'active' : '' }}">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>Laporan Simpanan</p>
+                                        </a>
+                                    </li>
+
+                                    <li class="nav-item">
+                                        <a href="{{ route('laporan.angsuran') }}"
+                                           class="nav-link {{ request()->routeIs('laporan.angsuran') ? 'active' : '' }}">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>Laporan Angsuran</p>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        @endif
+
+                        {{-- ADMIN SAJA --}}
+                        @if(auth()->user()->role === 'admin')
+                            <li class="nav-header sidebar-section">
+                                PENGATURAN SISTEM
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="{{ route('users.index') }}"
+                                   class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-user-cog"></i>
+                                    <p>Manajemen User</p>
+                                </a>
+                            </li>
+                        @endif
+
+                        {{-- MENU USER --}}
+                        @if(auth()->user()->role === 'user')
+                            <li class="nav-header sidebar-section">
+                                AREA ANGGOTA
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="{{ route('transaksi.saya') }}"
+                                   class="nav-link {{ request()->routeIs('transaksi.saya') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-file-alt"></i>
+                                    <p>Transaksi Saya</p>
+                                </a>
+                            </li>
+                        @endif
+                    @endauth
+
                 </ul>
             </nav>
         </div>

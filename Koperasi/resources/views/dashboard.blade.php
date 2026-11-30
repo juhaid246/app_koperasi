@@ -15,7 +15,7 @@
             <div class="icon">
                 <i class="fas fa-users"></i>
             </div>
-            <a href="{{ route('anggotas.index') }}" class="small-box-footer">
+            <a href="{{ route('anggota.index') }}" class="small-box-footer">
                 Lihat Data <i class="fas fa-arrow-circle-right"></i>
             </a>
         </div>
@@ -31,7 +31,7 @@
             <div class="icon">
                 <i class="fas fa-wallet"></i>
             </div>
-            <a href="{{ route('simpanans.index') }}" class="small-box-footer">
+            <a href="{{ route('simpanan.index') }}" class="small-box-footer">
                 Lihat Simpanan <i class="fas fa-arrow-circle-right"></i>
             </a>
         </div>

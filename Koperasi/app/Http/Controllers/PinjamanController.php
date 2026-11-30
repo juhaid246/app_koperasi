@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pinjaman;
 use App\Models\Anggota;
+use App\Services\WaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -11,6 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 class PinjamanController extends Controller
 {
+    public function __construct(private WaService $wa)
+    {
+    }
+
     public function index(Request $request)
     {
         $query = Pinjaman::query();
@@ -54,7 +59,25 @@ class PinjamanController extends Controller
 
         $validated['status'] = 'diajukan';
 
-        Pinjaman::create($validated);
+        $pinjaman = Pinjaman::create($validated);
+        $pinjaman->load('anggota');
+
+        // ===== Notifikasi WA =====
+        $anggota = $pinjaman->anggota;
+        $jumlah  = $this->rupiah($pinjaman->jumlah_pengajuan);
+
+        $this->wa->kirimKeAdmin(
+            "*Pengajuan Pinjaman Baru*\n\n"
+            . "Anggota: {$anggota->nama}\n"
+            . "Jumlah: {$jumlah}\n"
+            . "Tenor: {$pinjaman->tenor_bulan} bulan\n"
+            . "Tujuan: {$pinjaman->tujuan}"
+        );
+
+        $this->notifAnggota(
+            $pinjaman,
+            "Pengajuan pinjaman Anda sebesar *{$jumlah}* untuk {$pinjaman->tenor_bulan} bulan telah kami terima dan sedang diproses."
+        );
 
         return redirect()
             ->route('pinjaman.index')
@@ -150,6 +173,14 @@ class PinjamanController extends Controller
             ]);
         });
 
+        // ===== Notifikasi WA (setelah transaksi selesai) =====
+        $pinjaman->refresh();
+        $this->notifAnggota(
+            $pinjaman,
+            "Pengajuan pinjaman Anda *disetujui* sebesar *" . $this->rupiah($pinjaman->jumlah_disetujui) . "*."
+            . ($pinjaman->catatan_persetujuan ? "\n\nCatatan: {$pinjaman->catatan_persetujuan}" : '')
+        );
+
         return back()->with('success', 'Pinjaman berhasil disetujui.');
     }
 
@@ -178,6 +209,13 @@ class PinjamanController extends Controller
             ]);
         });
 
+        // ===== Notifikasi WA =====
+        $pinjaman->refresh();
+        $this->notifAnggota(
+            $pinjaman,
+            "Mohon maaf, pengajuan pinjaman Anda belum dapat disetujui.\n\nAlasan: {$pinjaman->catatan_persetujuan}"
+        );
+
         return back()->with('success', 'Pengajuan pinjaman ditolak.');
     }
 
@@ -199,6 +237,13 @@ class PinjamanController extends Controller
                 'disbursed_at' => now(),
             ]);
         });
+
+        // ===== Notifikasi WA =====
+        $pinjaman->refresh();
+        $this->notifAnggota(
+            $pinjaman,
+            "Pinjaman Anda sebesar *" . $this->rupiah($pinjaman->jumlah_disetujui) . "* telah *dicairkan*."
+        );
 
         return back()->with('success', 'Pinjaman berhasil dicairkan.');
     }
@@ -222,6 +267,13 @@ class PinjamanController extends Controller
             ]);
         });
 
+        // ===== Notifikasi WA =====
+        $pinjaman->refresh();
+        $this->notifAnggota(
+            $pinjaman,
+            "Pinjaman Anda telah *LUNAS*. Terima kasih atas kepercayaan Anda."
+        );
+
         return back()->with('success', 'Pinjaman berhasil dilunasi.');
     }
 
@@ -243,6 +295,32 @@ class PinjamanController extends Controller
             ]);
         });
 
+        // ===== Notifikasi WA =====
+        $pinjaman->refresh();
+        $this->notifAnggota($pinjaman, "Pinjaman Anda telah *dibatalkan*.");
+
         return back()->with('success', 'Pinjaman berhasil dibatalkan.');
+    }
+
+    // ===== Helper =====
+
+    private function rupiah($angka): string
+    {
+        return 'Rp ' . number_format((float) $angka, 0, ',', '.');
+    }
+
+    private function notifAnggota(Pinjaman $pinjaman, string $isi): void
+    {
+        $pinjaman->loadMissing('anggota');
+        $anggota = $pinjaman->anggota;
+
+        if (!$anggota || !$anggota->no_telepon) {
+            return;
+        }
+
+        $this->wa->kirim(
+            $anggota->no_telepon,
+            "Halo {$anggota->nama},\n\n{$isi}\n\nTerima kasih,\nKoperasiKu"
+        );
     }
 }

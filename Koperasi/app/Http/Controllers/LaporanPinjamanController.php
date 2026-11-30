@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pinjaman;
 use Illuminate\Http\Request;
+use App\Services\WaService;
 
 class LaporanPinjamanController extends Controller
 {
