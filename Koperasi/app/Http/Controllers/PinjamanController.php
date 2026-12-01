@@ -8,6 +8,7 @@ use App\Services\WaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Services\JadwalAngsuranService;
 use Illuminate\Validation\ValidationException;
 
 class PinjamanController extends Controller
@@ -171,6 +172,7 @@ class PinjamanController extends Controller
                 'approved_at'         => now(),
                 'catatan_persetujuan' => $validated['catatan_persetujuan'] ?? null,
             ]);
+            
         });
 
         // ===== Notifikasi WA (setelah transaksi selesai) =====
@@ -236,6 +238,7 @@ class PinjamanController extends Controller
                 'status'       => 'dicairkan',
                 'disbursed_at' => now(),
             ]);
+            app(JadwalAngsuranService::class)->buat($data);
         });
 
         // ===== Notifikasi WA =====

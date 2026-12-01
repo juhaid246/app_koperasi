@@ -33,7 +33,15 @@
             @auth
                 <li class="nav-item d-flex align-items-center mr-3">
                     <span class="text-dark">
-                        <i class="fas fa-user-circle mr-1"></i>
+                        {{-- FOTO PROFIL DI NAVBAR --}}
+                        @if(auth()->user()->foto)
+                            <img src="{{ asset('storage/' . auth()->user()->foto) }}"
+                                 alt="Foto {{ auth()->user()->name }}"
+                                 class="img-circle mr-1"
+                                 style="width:24px; height:24px; object-fit:cover;">
+                        @else
+                            <i class="fas fa-user-circle mr-1"></i>
+                        @endif
                         {{ auth()->user()->name }}
                         ({{ ucfirst(auth()->user()->role) }})
                     </span>
@@ -68,7 +76,15 @@
             @auth
                 <div class="user-panel mt-3 pb-3 mb-3 d-flex">
                     <div class="image">
-                        <i class="fas fa-user-circle fa-2x text-white"></i>
+                        {{-- FOTO PROFIL DI SIDEBAR --}}
+                        @if(auth()->user()->foto)
+                            <img src="{{ asset('storage/' . auth()->user()->foto) }}"
+                                 alt="Foto {{ auth()->user()->name }}"
+                                 class="img-circle elevation-2"
+                                 style="width:35px; height:35px; object-fit:cover;">
+                        @else
+                            <i class="fas fa-user-circle fa-2x text-white"></i>
+                        @endif
                     </div>
                     <div class="info">
                         <span class="d-block text-white">

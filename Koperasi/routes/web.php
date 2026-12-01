@@ -40,22 +40,32 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| Admin, Pengurus, dan Anggota (anggota + simpanan)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:admin,pengurus,anggota'])->group(function () {
+
+    Route::resource('anggota', AnggotaController::class)
+        ->parameters(['anggota' => 'anggota']);
+
+    Route::resource('simpanan', SimpananController::class);
+});
+
+/*
+|--------------------------------------------------------------------------
 | Admin dan Pengurus
 |--------------------------------------------------------------------------
 */
 
 Route::middleware(['auth', 'role:admin,pengurus'])->group(function () {
 
-    Route::resource('anggota', AnggotaController::class)
-        ->parameters(['anggota' => 'anggota']);
-
-    Route::resource('simpanan', SimpananController::class);
-
     // Aksi khusus angsuran (di atas resource)
     Route::post('/angsuran/{angsuran}/bayar', [AngsuranController::class, 'pay'])
         ->name('angsuran.pay');
-        Route::get('/laporan/angsuran/wa', [LaporanController::class, 'kirimWaAngsuran'])
-    ->name('laporan.angsuran.wa');
+
+    Route::get('/laporan/angsuran/wa', [LaporanController::class, 'kirimWaAngsuran'])
+        ->name('laporan.angsuran.wa');
 
     Route::resource('angsuran', AngsuranController::class);
 
